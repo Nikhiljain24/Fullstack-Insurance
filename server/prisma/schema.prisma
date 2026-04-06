@@ -1,0 +1,54 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  AGENT
+  ADMIN
+  SUPERADMIN
+}
+
+enum PolicyStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  ACTIVE
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(AGENT)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  policies  Policy[] @relation("AgentPolicies")
+}
+
+model Policy {
+  id           String       @id @default(uuid())
+  policyNumber String       @unique
+  clientName   String
+  type         String
+  status       PolicyStatus @default(DRAFT)
+  premium      Float
+  startDate    DateTime
+  endDate      DateTime
+  
+  agentId      String
+  agent        User         @relation("AgentPolicies", fields: [agentId], references: [id])
+
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
