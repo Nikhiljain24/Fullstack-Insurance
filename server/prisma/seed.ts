@@ -1,28 +1,31 @@
 import { Role, PolicyStatus } from '../src/generated/prisma/client';
 import prisma from '../src/lib/prisma';
+import bcrypt from 'bcryptjs';
 
 async function main() {
-  console.log('Seeding database...');
+  console.log('Seeding database with hashed passwords...');
 
-  // 1. Create a SuperAdmin user
+  // 1. Create a SuperAdmin user with hashed password
+  const adminPassword = await bcrypt.hash('admin', 10);
   const admin = await prisma.user.upsert({
     where: { email: 'admin@insurance.com' },
-    update: {},
+    update: { password: adminPassword },
     create: {
       email: 'admin@insurance.com',
-      password: 'admin', // Simple password for now, in prod MUST be hashed
+      password: adminPassword,
       name: 'SuperAdmin Admin',
       role: Role.SUPERADMIN,
     },
   });
 
-  // 2. Create an Agent user
+  // 2. Create an Agent user with hashed password
+  const agentPassword = await bcrypt.hash('agent', 10);
   const agent = await prisma.user.upsert({
     where: { email: 'agent@insurance.com' },
-    update: {},
+    update: { password: agentPassword },
     create: {
       email: 'agent@insurance.com',
-      password: 'agent', // Simple password
+      password: agentPassword,
       name: 'Rahul Agent',
       role: Role.AGENT,
     },
