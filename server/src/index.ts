@@ -19,8 +19,8 @@ app.use(express.json());
 app.use(cookieParser());
 
 // Routes
-app.use('/auth', authRoutes);
-app.use('/policies', policyRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/policies', policyRoutes);
 
 // Root endpoint
 app.get('/', (req, res) => {
