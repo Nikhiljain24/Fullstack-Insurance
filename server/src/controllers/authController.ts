@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import prisma from '../lib/prisma';
 import { Role } from '../generated/prisma/client';
+import { AuthRequest } from '../middleware/authMiddleware';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'supersecretkey';
 
@@ -93,17 +94,6 @@ export const logout = (req: Request, res: Response) => {
   return res.status(200).json({ message: 'Logged out successfully' });
 };
 
-export const me = (req: Request, res: Response) => {
-  const token = req.cookies.token || req.headers.authorization?.split(' ')[1];
-
-  if (!token) {
-    return res.status(401).json({ message: 'Not authenticated' });
-  }
-
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    return res.status(200).json({ user: decoded });
-  } catch (error) {
-    return res.status(1).json({ message: 'Invalid token' });
-  }
+export const me = (req: AuthRequest, res: Response) => {
+  return res.status(200).json({ user: req.user });
 };
